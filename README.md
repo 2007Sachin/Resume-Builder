@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# JobSuit Resume Builder
 
-## Getting Started
+Write your career history once as a master profile, then generate a resume tailored to each job description, with an AI rewrite for any single bullet.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```mermaid
+flowchart LR
+    O[3-step onboarding] --> P[(Master profile<br/>experience, skills, education)]
+    P --> B[Base resume<br/>3 most recent roles]
+    P --> T[Tailor to a job description<br/>Gemini, JSON output]
+    T --> E[Editor]
+    E --> S[Smart bullet<br/>rewrite with job keywords]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Problem
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Tailoring a resume per application is the highest-leverage and most skipped step in a job search: it is slow, and copy-paste edits drift from the truth.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What it does
 
-## Learn More
+- **Master profile:** a 3-step onboarding stores raw experience, skills and education in Supabase.
+- **Base resume:** builds a starting resume from the three most recent roles.
+- **Tailoring:** sends the profile and a target job description to Gemini, which picks the 3 most relevant roles, rewrites their bullets with the job's keywords, picks the top 8 matching skills and writes a two-line summary, returned as schema-shaped JSON.
+- **Smart bullet:** rewrites one bullet at a time with active verbs and target keywords, under 200 characters, with an explicit instruction not to invent facts.
 
-To learn more about Next.js, take a look at the following resources:
+## Tech stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Next.js (App Router, server actions), React, TypeScript, Tailwind CSS · Zustand · React Hook Form · Supabase (Auth, Postgres) · Google Gemini (`gemini-1.5-flash`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Run locally
 
-## Deploy on Vercel
+```bash
+npm install
+# .env.local
+#   NEXT_PUBLIC_SUPABASE_URL=
+#   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+#   GEMINI_API_KEY=
+npm run dev      # http://localhost:3000
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Create the tables by running `supabase_master_profile.sql` in the Supabase SQL editor.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Product notes
+
+- Keeping one master profile as the single source of truth means every tailored version is derived from real history, which keeps generated resumes honest.
+- Bullet-level rewriting keeps the user in control of each change instead of regenerating the whole document.
+- AI calls run in server actions, so the Gemini key never reaches the browser.
